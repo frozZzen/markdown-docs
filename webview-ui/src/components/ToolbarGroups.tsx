@@ -24,9 +24,38 @@ import {
   AlignRight,
   BookOpen,
   FileText,
+  Layout,
   Undo,
 } from 'lucide-react';
 import { memo } from 'react';
+
+interface ToolbarGroupsProps {
+  selectedFont: string;
+  handleFontChange: (font: FontFamily) => void;
+  availableFonts: string[];
+  isOverflow?: boolean;
+  hiddenGroups?: string[];
+  currentViewMode?: 'rich-text' | 'source' | 'diff';
+  fontSize?: number;
+  handleFontSizeChange?: (delta: number) => void;
+  textAlign?: string;
+  handleTextAlignChange?: (align: string) => void;
+  bookView?: boolean;
+  localBookViewPageWidth?: string;
+  localBookViewMarginHorizontal?: string;
+  handleBookViewToggle: () => void;
+  handleBookViewPageWidthChange: (width: string) => void;
+  handleBookViewMarginHorizontalChange: (margin: string) => void;
+  bookViewShowPageBoundaries?: boolean;
+  handlePageBoundariesToggle?: () => void;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  handleBookViewPageNumberPositionChange?: (pos: 'left' | 'center' | 'right') => void;
+  handlePageSizePreset?: (preset: string) => void;
+  localBookViewMarginVertical?: string;
+  localBookViewPageHeight?: string;
+  handleBookViewMarginVerticalChange?: (value: string) => void;
+  handleBookViewPageHeightChange?: (value: string) => void;
+}
 
 export const ToolbarGroups = memo(
   ({
@@ -42,28 +71,20 @@ export const ToolbarGroups = memo(
     handleTextAlignChange,
     bookView,
     handleBookViewToggle,
-    localBookViewWidth,
-    localBookViewMargin,
-    handleBookViewWidthChange,
-    handleBookViewMarginChange,
-  }: {
-    selectedFont: string;
-    handleFontChange: (font: FontFamily) => void;
-    availableFonts: string[];
-    isOverflow?: boolean;
-    hiddenGroups?: string[];
-    currentViewMode?: 'rich-text' | 'source' | 'diff';
-    fontSize?: number;
-    handleFontSizeChange?: (delta: number) => void;
-    textAlign?: string;
-    handleTextAlignChange?: (align: string) => void;
-    bookView?: boolean;
-    localBookViewWidth?: string;
-    localBookViewMargin?: string;
-    handleBookViewToggle: () => void;
-    handleBookViewWidthChange: (width: string) => void;
-    handleBookViewMarginChange: (margin: string) => void;
-  }) => {
+    localBookViewPageWidth,
+    localBookViewMarginHorizontal,
+    handleBookViewPageWidthChange,
+    handleBookViewMarginHorizontalChange,
+    bookViewShowPageBoundaries,
+    handlePageBoundariesToggle,
+    bookViewPageNumberPosition,
+    handleBookViewPageNumberPositionChange,
+    handlePageSizePreset,
+    localBookViewMarginVertical,
+    localBookViewPageHeight,
+    handleBookViewMarginVerticalChange,
+    handleBookViewPageHeightChange,
+  }: ToolbarGroupsProps) => {
     const groupClass = isOverflow ? 'overflow-group' : 'toolbar-group';
 
     const shouldShowGroup = (groupName: string) => {
@@ -240,8 +261,8 @@ export const ToolbarGroups = memo(
                 type="number"
                 placeholder="5.5"
                 title="Book view content width in inches (e.g., 5.5)"
-                value={localBookViewWidth}
-                onChange={e => handleBookViewWidthChange(e.target.value)}
+                value={localBookViewPageWidth}
+                onChange={e => handleBookViewPageWidthChange(e.target.value)}
                 step="0.1"
                 min="1"
                 style={{
@@ -259,8 +280,8 @@ export const ToolbarGroups = memo(
                 type="number"
                 placeholder="0.5"
                 title="Book view horizontal margins in inches (e.g., 0.5)"
-                value={localBookViewMargin}
-                onChange={e => handleBookViewMarginChange(e.target.value)}
+                value={localBookViewMarginHorizontal}
+                onChange={e => handleBookViewMarginHorizontalChange(e.target.value)}
                 step="0.1"
                 min="0"
                 style={{
@@ -274,8 +295,121 @@ export const ToolbarGroups = memo(
                   borderRadius: '2px',
                 }}
               />
+              <input
+                type="number"
+                placeholder="9.8"
+                title="Book view page height in inches (e.g., 9.8)"
+                value={localBookViewPageHeight || '9.8'}
+                onChange={e => handleBookViewPageHeightChange?.(e.target.value)}
+                step="0.1"
+                min="1"
+                style={{
+                  width: '50px',
+                  padding: '3px 2px',
+                  margin: '0 2px',
+                  fontSize: '17px',
+                  border: '1px solid var(--vscode-input-border)',
+                  background: 'var(--vscode-input-background)',
+                  color: 'var(--vscode-input-foreground)',
+                  borderRadius: '2px',
+                }}
+              />
+              <input
+                type="number"
+                placeholder="0.5"
+                title="Book view vertical margin in inches (top+bottom, e.g., 0.5)"
+                value={localBookViewMarginVertical || '0.5'}
+                onChange={e => handleBookViewMarginVerticalChange?.(e.target.value)}
+                step="0.1"
+                min="0"
+                style={{
+                  width: '50px',
+                  padding: '3px 2px',
+                  margin: '0 2px',
+                  fontSize: '17px',
+                  border: '1px solid var(--vscode-input-border)',
+                  background: 'var(--vscode-input-background)',
+                  color: 'var(--vscode-input-foreground)',
+                  borderRadius: '2px',
+                }}
+              />
+
+              {/* Page Size Preset Selector */}
+              {handlePageSizePreset && (
+                <select
+                  title="Page size preset"
+                  className="toolbar-select page-size-select"
+                  defaultValue=""
+                  onChange={e => {
+                    if (e.target.value) {
+                      handlePageSizePreset(e.target.value);
+                      e.target.value = '';
+                    }
+                  }}
+                  style={{
+                    width: '52px',
+                    padding: '3px 2px',
+                    margin: '0 2px',
+                    fontSize: '13px',
+                    border: '1px solid var(--vscode-input-border)',
+                      background: 'var(--vscode-input-background)',
+                      color: 'var(--vscode-input-foreground)',
+                      borderRadius: '2px',
+                    }}
+                  >
+                    <option value="">Size</option>
+                    <option value="a5">A5</option>
+                    <option value="a4">A4</option>
+                    <option value="letter">Letter</option>
+                  </select>
+                )}
               {!isOverflow && <Separator />}
             </div>
+          </>
+        )}
+
+        {/* ✦ Page Boundaries Section — only visible when book view is on */}
+        {bookView && (isOverflow ? hiddenGroups.includes('page-boundaries') : true) && (
+          <>
+            {/* Page Boundaries Toggle */}
+            {shouldShowGroup('page-boundaries') && handlePageBoundariesToggle && (
+              <div
+                className={`${groupClass} ${isOverflow ? 'overflow-group overflow-page-boundaries' : 'page-boundaries-group'}`}
+              >
+                <button
+                  className={`custom-button _toolbarToggleItem_1e2ox_208 ${bookViewShowPageBoundaries ? 'active' : ''}`}
+                  title="Show page boundaries and page numbers"
+                  onClick={handlePageBoundariesToggle}
+                >
+                  <Layout size={16} />
+                </button>
+
+                {/* Page Number Position Selector */}
+                {bookViewShowPageBoundaries && handleBookViewPageNumberPositionChange && (
+                  <select
+                    title="Page number position"
+                    className="toolbar-select page-num-pos-select"
+                    defaultValue={bookViewPageNumberPosition || 'right'}
+                    onChange={e => handleBookViewPageNumberPositionChange(e.target.value as 'left' | 'center' | 'right')}
+                    style={{
+                      width: '58px',
+                      padding: '3px 2px',
+                      margin: '0 2px',
+                      fontSize: '13px',
+                      border: '1px solid var(--vscode-input-border)',
+                      background: 'var(--vscode-input-background)',
+                      color: 'var(--vscode-input-foreground)',
+                      borderRadius: '2px',
+                    }}
+                  >
+                    <option value="right">→#</option>
+                    <option value="center">—#—</option>
+                    <option value="left">#←</option>
+                  </select>
+                )}
+                {!isOverflow && <Separator />}
+              </div>
+            )}
           </>
         )}
       </>

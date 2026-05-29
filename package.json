@@ -139,15 +139,36 @@
           "default": false,
           "description": "Enable book view mode with centered layout and padding"
         },
-        "markdown-docs.bookViewWidth": {
+        "markdown-docs.bookViewPageWidth": {
           "type": "string",
           "default": "5.5in",
           "description": "Width of the content area in book view mode (CSS units: px, em, rem, in, cm, etc.)"
         },
-        "markdown-docs.bookViewMargin": {
+        "markdown-docs.bookViewPageHeight": {
+          "type": "string",
+          "default": "9.8in",
+          "description": "Page height for page boundary indicators in book view mode (CSS units: px, em, rem, in, cm, etc.)"
+        },
+        "markdown-docs.bookViewMarginHorizontal": {
           "type": "string",
           "default": "0.5in",
-          "description": "Horizontal margins in book view mode (CSS units: px, em, rem, in, cm, etc.)"
+          "description": "Horizontal margins (left + right) in book view mode (CSS units: px, em, rem, in, cm, etc.)"
+        },
+        "markdown-docs.bookViewMarginVertical": {
+          "type": "string",
+          "default": "0.5in",
+          "description": "Vertical margins (top + bottom) in book view mode — affects effective page height for page boundary calculation (CSS units: px, em, rem, in, cm, etc.)"
+        },
+        "markdown-docs.bookViewShowPageBoundaries": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show page boundary indicators and page numbers in book view mode"
+        },
+        "markdown-docs.bookViewPageNumberPosition": {
+          "type": "string",
+          "default": "right",
+          "enum": ["left", "center", "right"],
+          "description": "Position of the page number on the page break line"
         },
         "markdown-docs.autoSave": {
           "type": "boolean",

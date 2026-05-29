@@ -19,8 +19,12 @@ interface WebviewMessage {
   fontSize?: number;
   textAlign?: string;
   bookView?: boolean;
-  bookViewWidth?: string;
-  bookViewMargin?: string;
+  bookViewPageWidth?: string;
+  bookViewMarginHorizontal?: string;
+  bookViewPageHeight?: string;
+  bookViewShowPageBoundaries?: boolean;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  bookViewMarginVertical?: string;
   isInteracting?: boolean;
   url?: string;
   relativePath?: string;
@@ -33,8 +37,12 @@ interface WebviewMessage {
     fontSize: number;
     textAlign: string;
     bookView: boolean;
-    bookViewWidth: string;
-    bookViewMargin: string;
+    bookViewPageWidth: string;
+    bookViewMarginHorizontal: string;
+    bookViewPageHeight: string;
+    bookViewShowPageBoundaries: boolean;
+    bookViewPageNumberPosition: string;
+    bookViewMarginVertical: string;
   };
 }
 
@@ -259,8 +267,12 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
               fontSize: config.get<number>('fontSize', 14),
               textAlign: config.get<string>('textAlign', 'left'),
               bookView: config.get<boolean>('bookView', false),
-              bookViewWidth: config.get<string>('bookViewWidth', '5.5in'),
-              bookViewMargin: config.get<string>('bookViewMargin', '0.5in'),
+              bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+              bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+              bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+              bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
             };
             void webviewPanel.webview.postMessage({
               command: 'settingsUpdate',
@@ -300,8 +312,12 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
                 fontSize: message.fontSize,
                 textAlign: config.get<string>('textAlign', 'left'),
                 bookView: config.get<boolean>('bookView', false),
-                bookViewWidth: config.get<string>('bookViewWidth', '5.5in'),
-                bookViewMargin: config.get<string>('bookViewMargin', '0.5in'),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
               };
 
               logger.debug('Sending settingsUpdate for fontSize:', settings);
@@ -324,8 +340,12 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
                 fontSize: config.get<number>('fontSize', 14),
                 textAlign: message.textAlign,
                 bookView: config.get<boolean>('bookView', false),
-                bookViewWidth: config.get<string>('bookViewWidth', '5.5in'),
-                bookViewMargin: config.get<string>('bookViewMargin', '0.5in'),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
               };
 
               logger.debug('Sending settingsUpdate for textAlign:', settings);
@@ -348,8 +368,12 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
                 fontSize: config.get<number>('fontSize', 14),
                 textAlign: config.get<string>('textAlign', 'left'),
                 bookView: message.bookView,
-                bookViewWidth: config.get<string>('bookViewWidth', '5.5in'),
-                bookViewMargin: config.get<string>('bookViewMargin', '0.5in'),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
               };
 
               logger.debug('Sending settingsUpdate for bookView:', settings);
@@ -360,11 +384,11 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
             }
             break;
 
-          case 'setBookViewWidth':
-            logger.debug('setBookViewWidth handler reached, width:', message.bookViewWidth);
-            if (typeof message.bookViewWidth === 'string') {
+          case 'setBookViewPageWidth':
+            logger.debug('setBookViewPageWidth handler reached, width:', message.bookViewPageWidth);
+            if (typeof message.bookViewPageWidth === 'string') {
               const config = vscode.workspace.getConfiguration('markdown-docs');
-              await config.update('bookViewWidth', message.bookViewWidth, vscode.ConfigurationTarget.Global);
+              await config.update('bookViewPageWidth', message.bookViewPageWidth, vscode.ConfigurationTarget.Global);
 
               // Send updated settings back to webview
               const settings = {
@@ -372,11 +396,15 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
                 fontSize: config.get<number>('fontSize', 14),
                 textAlign: config.get<string>('textAlign', 'left'),
                 bookView: config.get<boolean>('bookView', false),
-                bookViewWidth: message.bookViewWidth,
-                bookViewMargin: config.get<string>('bookViewMargin', '0.5in'),
+                bookViewPageWidth: message.bookViewPageWidth,
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
               };
 
-              logger.debug('Sending settingsUpdate for bookViewWidth:', settings);
+              logger.debug('Sending settingsUpdate for bookViewPageWidth:', settings);
               void webviewPanel.webview.postMessage({
                 command: 'settingsUpdate',
                 settings,
@@ -384,11 +412,11 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
             }
             break;
 
-          case 'setBookViewMargin':
-            logger.debug('setBookViewMargin handler reached, margin:', message.bookViewMargin);
-            if (typeof message.bookViewMargin === 'string') {
+          case 'setBookViewMarginHorizontal':
+            logger.debug('setBookViewMarginHorizontal handler reached, margin:', message.bookViewMarginHorizontal);
+            if (typeof message.bookViewMarginHorizontal === 'string') {
               const config = vscode.workspace.getConfiguration('markdown-docs');
-              await config.update('bookViewMargin', message.bookViewMargin, vscode.ConfigurationTarget.Global);
+              await config.update('bookViewMarginHorizontal', message.bookViewMarginHorizontal, vscode.ConfigurationTarget.Global);
 
               // Send updated settings back to webview
               const settings = {
@@ -396,11 +424,157 @@ class MarkdownTextEditorProvider implements vscode.CustomTextEditorProvider {
                 fontSize: config.get<number>('fontSize', 14),
                 textAlign: config.get<string>('textAlign', 'left'),
                 bookView: config.get<boolean>('bookView', false),
-                bookViewWidth: config.get<string>('bookViewWidth', '5.5in'),
-                bookViewMargin: message.bookViewMargin,
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: message.bookViewMarginHorizontal,
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
               };
 
-              logger.debug('Sending settingsUpdate for bookViewMargin:', settings);
+              logger.debug('Sending settingsUpdate for bookViewMarginHorizontal:', settings);
+              void webviewPanel.webview.postMessage({
+                command: 'settingsUpdate',
+                settings,
+              });
+            }
+            break;
+
+          case 'setBookViewPageHeight':
+            logger.debug('setBookViewPageHeight handler reached, height:', message.bookViewPageHeight);
+            if (typeof message.bookViewPageHeight === 'string') {
+              const config = vscode.workspace.getConfiguration('markdown-docs');
+              await config.update('bookViewPageHeight', message.bookViewPageHeight, vscode.ConfigurationTarget.Global);
+
+              const settings = {
+                defaultFont: config.get<string>('defaultFont', 'Default'),
+                fontSize: config.get<number>('fontSize', 14),
+                textAlign: config.get<string>('textAlign', 'left'),
+                bookView: config.get<boolean>('bookView', false),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: message.bookViewPageHeight,
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
+              };
+
+              logger.debug('Sending settingsUpdate for bookViewPageHeight:', settings);
+              void webviewPanel.webview.postMessage({
+                command: 'settingsUpdate',
+                settings,
+              });
+            }
+            break;
+
+          case 'setBookViewShowPageBoundaries':
+            logger.debug('setBookViewShowPageBoundaries handler reached, show:', message.bookViewShowPageBoundaries);
+            if (typeof message.bookViewShowPageBoundaries === 'boolean') {
+              const config = vscode.workspace.getConfiguration('markdown-docs');
+              await config.update('bookViewShowPageBoundaries', message.bookViewShowPageBoundaries, vscode.ConfigurationTarget.Global);
+
+              const settings = {
+                defaultFont: config.get<string>('defaultFont', 'Default'),
+                fontSize: config.get<number>('fontSize', 14),
+                textAlign: config.get<string>('textAlign', 'left'),
+                bookView: config.get<boolean>('bookView', false),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: message.bookViewShowPageBoundaries,
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
+              };
+
+              logger.debug('Sending settingsUpdate for bookViewShowPageBoundaries:', settings);
+              void webviewPanel.webview.postMessage({
+                command: 'settingsUpdate',
+                settings,
+              });
+            }
+            break;
+
+          case 'setBookViewPageNumberPosition':
+            logger.debug('setBookViewPageNumberPosition handler reached, position:', message.bookViewPageNumberPosition);
+            if (typeof message.bookViewPageNumberPosition === 'string' && ['left', 'center', 'right'].includes(message.bookViewPageNumberPosition)) {
+              const config = vscode.workspace.getConfiguration('markdown-docs');
+              await config.update('bookViewPageNumberPosition', message.bookViewPageNumberPosition, vscode.ConfigurationTarget.Global);
+
+              const settings = {
+                defaultFont: config.get<string>('defaultFont', 'Default'),
+                fontSize: config.get<number>('fontSize', 14),
+                textAlign: config.get<string>('textAlign', 'left'),
+                bookView: config.get<boolean>('bookView', false),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: message.bookViewPageNumberPosition,
+              bookViewMarginVertical: message.bookViewMarginVertical ?? (config ? config.get<string>("bookViewMarginVertical", "0.5in") : "0.5in"),
+              };
+
+              logger.debug('Sending settingsUpdate for bookViewPageNumberPosition:', settings);
+              void webviewPanel.webview.postMessage({
+                command: 'settingsUpdate',
+                settings,
+              });
+            }
+            break;
+
+          case 'setBookViewMarginVertical':
+            logger.debug('setBookViewMarginVertical handler reached, marginVertical:', message.bookViewMarginVertical);
+            if (typeof message.bookViewMarginVertical === 'string') {
+              const config = vscode.workspace.getConfiguration('markdown-docs');
+              await config.update('bookViewMarginVertical', message.bookViewMarginVertical, vscode.ConfigurationTarget.Global);
+
+              const settings = {
+                defaultFont: config.get<string>('defaultFont', 'Default'),
+                fontSize: config.get<number>('fontSize', 14),
+                textAlign: config.get<string>('textAlign', 'left'),
+                bookView: config.get<boolean>('bookView', false),
+                bookViewPageWidth: config.get<string>('bookViewPageWidth', '5.5in'),
+                bookViewMarginHorizontal: config.get<string>('bookViewMarginHorizontal', '0.5in'),
+                bookViewPageHeight: config.get<string>('bookViewPageHeight', '9.8in'),
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: message.bookViewMarginVertical,
+              };
+
+              logger.debug('Sending settingsUpdate for bookViewMarginVertical:', settings);
+              void webviewPanel.webview.postMessage({
+                command: 'settingsUpdate',
+                settings,
+              });
+            }
+            break;
+
+                    case 'setBookViewPreset':
+            logger.debug('setBookViewPreset handler reached, width:', message.bookViewPageWidth, 'margin:', message.bookViewMarginHorizontal, 'height:', message.bookViewPageHeight);
+            if (typeof message.bookViewPageWidth === 'string' && typeof message.bookViewMarginHorizontal === 'string' && typeof message.bookViewPageHeight === 'string') {
+              const config = vscode.workspace.getConfiguration('markdown-docs');
+              // Atomically update all three settings
+              await config.update('bookViewPageWidth', message.bookViewPageWidth, vscode.ConfigurationTarget.Global);
+              await config.update('bookViewMarginHorizontal', message.bookViewMarginHorizontal, vscode.ConfigurationTarget.Global);
+              await config.update('bookViewPageHeight', message.bookViewPageHeight, vscode.ConfigurationTarget.Global);
+              if (message.bookViewMarginVertical) {
+                await config.update('bookViewMarginVertical', message.bookViewMarginVertical, vscode.ConfigurationTarget.Global);
+              }
+
+              // Send a single settingsUpdate with all values consistent
+              const settings = {
+                defaultFont: config.get<string>('defaultFont', 'Default'),
+                fontSize: config.get<number>('fontSize', 14),
+                textAlign: config.get<string>('textAlign', 'left'),
+                bookView: config.get<boolean>('bookView', false),
+                bookViewPageWidth: message.bookViewPageWidth,
+                bookViewMarginHorizontal: message.bookViewMarginHorizontal,
+                bookViewPageHeight: message.bookViewPageHeight,
+                bookViewShowPageBoundaries: config.get<boolean>('bookViewShowPageBoundaries', false),
+                bookViewPageNumberPosition: config.get<string>('bookViewPageNumberPosition', 'right'),
+                bookViewMarginVertical: config.get<string>("bookViewMarginVertical", "0.5in"),
+              };
+
+              logger.debug('Sending settingsUpdate for setBookViewPreset:', settings);
               void webviewPanel.webview.postMessage({
                 command: 'settingsUpdate',
                 settings,

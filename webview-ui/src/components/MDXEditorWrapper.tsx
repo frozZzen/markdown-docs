@@ -44,8 +44,12 @@ interface MDXEditorWrapperProps {
   fontSize?: number;
   textAlign?: string;
   bookView?: boolean;
-  bookViewWidth?: string;
-  bookViewMargin?: string;
+  bookViewPageWidth?: string;
+  bookViewMarginHorizontal?: string;
+  bookViewPageHeight?: string;
+  bookViewShowPageBoundaries?: boolean;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  bookViewMarginVertical?: string;
   editorConfig?: EditorConfig;
 }
 
@@ -57,8 +61,12 @@ export const MDXEditorWrapper: React.FC<MDXEditorWrapperProps> = ({
   fontSize = 14,
   textAlign = 'left',
   bookView = false,
-  bookViewWidth = '5.5in',
-  bookViewMargin = '0.5in',
+  bookViewPageWidth = '5.5in',
+  bookViewMarginHorizontal = '0.5in',
+  bookViewPageHeight = '9.8in',
+  bookViewShowPageBoundaries = false,
+  bookViewPageNumberPosition = 'right',
+  bookViewMarginVertical = '0.5in',
 }) => {
   const editorRef = useRef<MDXEditorMethods>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1093,8 +1101,8 @@ export const MDXEditorWrapper: React.FC<MDXEditorWrapperProps> = ({
           containerRect.left -
           50 -
           (bookView
-            ? (containerRect.width - parseFloat(bookViewWidth.replace('in', '')) * 96) / 2 -
-              (parseFloat(bookViewMargin.replace('in', '')) * 96) / 2
+            ? (containerRect.width - parseFloat(bookViewPageWidth.replace('in', '')) * 96) / 2 -
+              (parseFloat(bookViewMarginHorizontal.replace('in', '')) * 96) / 2
             : 0)
         : containerRect.width - 60;
 
@@ -1114,8 +1122,8 @@ export const MDXEditorWrapper: React.FC<MDXEditorWrapperProps> = ({
     showFloatingButton,
     selectedText,
     bookView,
-    bookViewWidth,
-    bookViewMargin,
+    bookViewPageWidth,
+    bookViewMarginHorizontal,
   ]);
 
   // Debounced selection change handler
@@ -1510,8 +1518,12 @@ export const MDXEditorWrapper: React.FC<MDXEditorWrapperProps> = ({
   const plugins = usePlugins({
     defaultFont,
     bookView,
-    bookViewMargin,
-    bookViewWidth,
+    bookViewMarginHorizontal,
+    bookViewPageWidth,
+    bookViewPageHeight,
+    bookViewShowPageBoundaries,
+    bookViewPageNumberPosition,
+    bookViewMarginVertical,
     currentViewMode,
     focusedCommentId,
     fontSize,

@@ -46,8 +46,12 @@ export interface WebviewMessage {
   fontSize?: number;
   textAlign?: string;
   bookView?: boolean;
-  bookViewWidth?: string;
-  bookViewMargin?: string;
+  bookViewPageWidth?: string;
+  bookViewMarginHorizontal?: string;
+  bookViewPageHeight?: string;
+  bookViewShowPageBoundaries?: boolean;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  bookViewMarginVertical?: string;
   isInteracting?: boolean;
   url?: string;
   relativePath?: string;
@@ -104,8 +108,12 @@ export interface EditorSettings {
   fontSize?: number;
   textAlign?: string;
   bookView?: boolean;
-  bookViewWidth?: string;
-  bookViewMargin?: string;
+  bookViewPageWidth?: string;
+  bookViewMarginHorizontal?: string;
+  bookViewPageHeight?: string;
+  bookViewShowPageBoundaries?: boolean;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  bookViewMarginVertical?: string;
 }
 
 // Global interface extensions

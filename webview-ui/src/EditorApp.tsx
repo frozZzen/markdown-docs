@@ -26,8 +26,11 @@ interface EditorAppProps {
     fontSize: number;
     textAlign: string;
     bookView: boolean;
-    bookViewWidth?: string;
-    bookViewMargin?: string;
+    bookViewPageWidth?: string;
+    bookViewMarginHorizontal?: string;
+    bookViewPageHeight?: string;
+    bookViewShowPageBoundaries?: boolean;
+    bookViewMarginVertical?: string;
   };
 }
 
@@ -39,8 +42,11 @@ function EditorApp({ initialSettings }: EditorAppProps) {
   const [fontSize, setFontSize] = useState(initialSettings.fontSize);
   const [textAlign, setTextAlign] = useState(initialSettings.textAlign);
   const [bookView, setBookView] = useState(initialSettings.bookView);
-  const [bookViewWidth, setBookViewWidth] = useState(initialSettings.bookViewWidth ?? '5.5in');
-  const [bookViewMargin, setBookViewMargin] = useState(initialSettings.bookViewMargin ?? '0.5in');
+  const [bookViewPageWidth, setBookViewPageWidth] = useState(initialSettings.bookViewPageWidth ?? '5.5in');
+  const [bookViewMarginHorizontal, setBookViewMarginHorizontal] = useState(initialSettings.bookViewMarginHorizontal ?? '0.5in');
+  const [bookViewPageHeight, setBookViewPageHeight] = useState(initialSettings.bookViewPageHeight ?? '9.8in');
+  const [bookViewShowPageBoundaries, setBookViewShowPageBoundaries] = useState(initialSettings.bookViewShowPageBoundaries ?? false);
+  const [bookViewMarginVertical, setBookViewMarginVertical] = useState(initialSettings.bookViewMarginVertical ?? '0.5in');
   const [editorConfig, setEditorConfig] = useState<{ wordWrap: string }>({ wordWrap: 'off' });
 
   // Get VS Code API once at component initialization
@@ -105,8 +111,11 @@ function EditorApp({ initialSettings }: EditorAppProps) {
                 fontSize: newFontSize,
                 textAlign: newTextAlign,
                 bookView: newBookView,
-                bookViewWidth: newBookViewWidth,
-                bookViewMargin: newBookViewMargin,
+                bookViewPageWidth: newBookViewPageWidth,
+                bookViewMarginHorizontal: newBookViewMarginHorizontal,
+                bookViewPageHeight: newBookViewPageHeight,
+                bookViewShowPageBoundaries: newBookViewShowPageBoundaries,
+                bookViewPageNumberPosition: newBookViewPageNumberPosition,
               } = settings;
               if (defaultFont) {
                 setDefaultFont(defaultFont);
@@ -120,11 +129,23 @@ function EditorApp({ initialSettings }: EditorAppProps) {
               if (typeof newBookView === 'boolean') {
                 setBookView(newBookView);
               }
-              if (newBookViewWidth) {
-                setBookViewWidth(newBookViewWidth);
+              if (newBookViewPageWidth) {
+                setBookViewPageWidth(newBookViewPageWidth);
               }
-              if (newBookViewMargin) {
-                setBookViewMargin(newBookViewMargin);
+              if (newBookViewMarginHorizontal) {
+                setBookViewMarginHorizontal(newBookViewMarginHorizontal);
+              }
+              if (newBookViewPageHeight) {
+                setBookViewPageHeight(newBookViewPageHeight);
+              }
+              if (typeof newBookViewShowPageBoundaries === 'boolean') {
+                setBookViewShowPageBoundaries(newBookViewShowPageBoundaries);
+              }
+              if (settings.bookViewMarginVertical) {
+                setBookViewMarginVertical(settings.bookViewMarginVertical);
+              }
+              if (newBookViewPageNumberPosition === 'left' || newBookViewPageNumberPosition === 'center' || newBookViewPageNumberPosition === 'right') {
+                setBookViewPageNumberPosition(newBookViewPageNumberPosition);
               }
             }
             break;
@@ -295,8 +316,11 @@ function EditorApp({ initialSettings }: EditorAppProps) {
         fontSize={fontSize}
         textAlign={textAlign}
         bookView={bookView}
-        bookViewWidth={bookViewWidth}
-        bookViewMargin={bookViewMargin}
+        bookViewPageWidth={bookViewPageWidth}
+        bookViewMarginHorizontal={bookViewMarginHorizontal}
+        bookViewPageHeight={bookViewPageHeight}
+        bookViewShowPageBoundaries={bookViewShowPageBoundaries}
+        bookViewMarginVertical={bookViewMarginVertical}
         editorConfig={editorConfig}
       />
     </ErrorBoundary>

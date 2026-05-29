@@ -93,17 +93,65 @@ export const postBookViewSetting = (bookView: boolean): void => {
   });
 };
 
-export const postBookViewWidthSetting = (bookViewWidth: string): void => {
+export const postBookViewPageWidthSetting = (bookViewPageWidth: string): void => {
   postToExtension({
-    command: 'setBookViewWidth',
-    bookViewWidth,
+    command: 'setBookViewPageWidth',
+    bookViewPageWidth,
   });
 };
 
-export const postBookViewMarginSetting = (bookViewMargin: string): void => {
+export const postBookViewMarginVerticalSetting = (bookViewMarginVertical: string): void => {
   postToExtension({
-    command: 'setBookViewMargin',
-    bookViewMargin,
+    command: 'setBookViewMarginVertical',
+    bookViewMarginVertical,
+  });
+};
+
+export const postBookViewMarginHorizontalSetting = (bookViewMarginHorizontal: string): void => {
+  postToExtension({
+    command: 'setBookViewMarginHorizontal',
+    bookViewMarginHorizontal,
+  });
+};
+
+
+export const postBookViewPageHeightSetting = (bookViewPageHeight: string): void => {
+  postToExtension({
+    command: 'setBookViewPageHeight',
+    bookViewPageHeight,
+  });
+};
+
+export const postBookViewShowPageBoundariesSetting = (bookViewShowPageBoundaries: boolean): void => {
+  postToExtension({
+    command: 'setBookViewShowPageBoundaries',
+    bookViewShowPageBoundaries,
+  });
+};
+
+export const postBookViewPageNumberPositionSetting = (bookViewPageNumberPosition: 'left' | 'center' | 'right'): void => {
+  postToExtension({
+    command: 'setBookViewPageNumberPosition',
+    bookViewPageNumberPosition,
+  });
+};
+
+/**
+ * Atomically update width, margin, and page height for a book view preset.
+ * Sends a single message to avoid race conditions from multiple settings updates.
+ */
+export const postBookViewPresetSetting = (
+  bookViewPageWidth: string,
+  bookViewMarginHorizontal: string,
+  bookViewPageHeight: string,
+  bookViewMarginVertical?: string,
+): void => {
+  postToExtension({
+    command: 'setBookViewPreset',
+    bookViewPageWidth,
+    bookViewMarginHorizontal,
+    bookViewPageHeight,
+    bookViewMarginVertical,
   });
 };
 

@@ -9,15 +9,21 @@ import { DirectiveService } from '@/services/directive';
 import { CommentWithAnchor, FontFamily, WebviewMessage } from '@/types';
 import { createCommentDirectiveDescriptor, genericDirectiveDescriptor } from '@/utils/createCommentDirectiveDescriptor';
 import {
-  postBookViewMarginSetting,
+  postBookViewMarginVerticalSetting,
+  postBookViewMarginHorizontalSetting,
+  postBookViewPageHeightSetting,
+  postBookViewPageNumberPositionSetting,
+  postBookViewPresetSetting,
   postBookViewSetting,
-  postBookViewWidthSetting,
+  postBookViewShowPageBoundariesSetting,
+  postBookViewPageWidthSetting,
   postDirtyState,
   postFontSetting,
   postFontSizeSetting,
   postImageUri,
   postTextAlignSetting,
 } from '@/utils/extensionMessaging';
+import { createPageOverlay, destroyPageOverlay, overlayExists, setPosition, setPageHeight, setMargins } from '@/components/BookPageOverlay';
 import { logger } from '@/utils/logger';
 import {
   AdmonitionDirectiveDescriptor,
@@ -107,8 +113,12 @@ const requestImageUri = (
 interface UsePluginsProps {
   defaultFont: FontFamily;
   bookView: boolean;
-  bookViewMargin: string;
-  bookViewWidth: string;
+  bookViewMarginHorizontal: string;
+  bookViewPageWidth: string;
+  bookViewPageHeight: string;
+  bookViewShowPageBoundaries: boolean;
+  bookViewMarginVertical: string;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
   currentViewMode: 'rich-text' | 'source' | 'diff';
   focusedCommentId: string | null;
   fontSize: number;
@@ -163,8 +173,12 @@ const fontFamilyMap = {
 export const usePlugins = ({
   defaultFont,
   bookView,
-  bookViewMargin,
-  bookViewWidth,
+  bookViewMarginHorizontal,
+  bookViewPageWidth,
+  bookViewPageHeight,
+  bookViewShowPageBoundaries,
+  bookViewPageNumberPosition = 'right',
+  bookViewMarginVertical,
   currentViewMode,
   focusedCommentId,
   fontSize,
@@ -184,8 +198,10 @@ export const usePlugins = ({
   const currentFontSizeRef = useRef(fontSize);
 
   // Local state for book view inputs to prevent cursor jumping (numbers only, default to 'in' units)
-  const [localBookViewWidth, setLocalBookViewWidth] = useState<string>((bookViewWidth || '5.5in').replace('in', ''));
-  const [localBookViewMargin, setLocalBookViewMargin] = useState<string>((bookViewMargin || '0.5in').replace('in', ''));
+  const [localBookViewPageWidth, setLocalBookViewPageWidth] = useState<string>((bookViewPageWidth || '5.5in').replace('in', ''));
+  const [localBookViewMarginHorizontal, setLocalBookViewMarginHorizontal] = useState<string>((bookViewMarginHorizontal || '0.5in').replace('in', ''));
+  const [localBookViewMarginVertical, setLocalBookViewMarginVertical] = useState<string>((bookViewMarginVertical || '0.5in').replace('in', ''));
+  const [localBookViewPageHeight, setLocalBookViewPageHeight] = useState<string>((bookViewPageHeight || '9.8in').replace('in', ''));
 
   useEffect(() => {
     const editorContent = document.querySelector('.mdx-content[contenteditable="true"]') as HTMLElement;
@@ -207,17 +223,46 @@ export const usePlugins = ({
 
     // Apply Book View styles
     if (bookView) {
-      editorContent.style.maxWidth = bookViewWidth || '5.5in';
-      editorContent.style.paddingLeft = bookViewMargin || '0.5in';
-      editorContent.style.paddingRight = bookViewMargin || '0.5in';
+      editorContent.style.maxWidth = bookViewPageWidth || '5.5in';
+      editorContent.style.paddingLeft = bookViewMarginHorizontal || '0.5in';
+      editorContent.style.paddingRight = bookViewMarginHorizontal || '0.5in';
+      // Vertical margin is NOT set as CSS padding — it only affects the overlay page break calculation
       editorContent.style.margin = '0 auto';
     } else {
       editorContent.style.maxWidth = '';
       editorContent.style.paddingLeft = '';
       editorContent.style.paddingRight = '';
+      // paddingTop/paddingBottom already cleared
       editorContent.style.margin = '';
     }
-  }, [fontSize, textAlign, bookView, bookViewWidth, bookViewMargin]);
+  }, [fontSize, textAlign, bookView, bookViewPageWidth, bookViewMarginHorizontal, bookViewMarginVertical]);
+
+  // Page boundary overlay lifecycle — includes margins for effective page height calculation
+  useEffect(() => {
+    if (bookView && bookViewShowPageBoundaries) {
+      createPageOverlay(bookViewPageHeight, bookViewPageNumberPosition, bookViewMarginVertical);
+    } else {
+      destroyPageOverlay();
+    }
+
+    return () => {
+      destroyPageOverlay();
+    };
+  }, [bookView, bookViewShowPageBoundaries, bookViewPageHeight, bookViewMarginVertical]);
+
+  // Update page number position without recreating the overlay
+  useEffect(() => {
+    if (bookView && bookViewShowPageBoundaries && overlayExists()) {
+      setPosition(bookViewPageNumberPosition);
+    }
+  }, [bookViewPageNumberPosition]);
+
+  // Update margins on the overlay without destroying/recreating
+  useEffect(() => {
+    if (bookView && bookViewShowPageBoundaries && overlayExists()) {
+      setMargins(bookViewMarginVertical || '0.5in');
+    }
+  }, [bookViewMarginVertical]);
 
   // Handle font changes and save to VS Code settings
   const handleFontChange = useCallback(
@@ -249,29 +294,96 @@ export const usePlugins = ({
     postBookViewSetting(newBookView);
   }, [bookView]);
 
+  // Handle Page Boundaries toggle
+  const handlePageBoundariesToggle = useCallback(() => {
+    postBookViewShowPageBoundariesSetting(!bookViewShowPageBoundaries);
+  }, [bookViewShowPageBoundaries]);
+
+  // Handle Page Number Position change
+  const handleBookViewPageNumberPositionChange = useCallback((pos: 'left' | 'center' | 'right') => {
+    postBookViewPageNumberPositionSetting(pos);
+    // Update overlay immediately for instant visual feedback
+    setPosition(pos);
+  }, []);
+
+  // Handle Page Size Preset selection
+  const handlePageSizePreset = useCallback((preset: string) => {
+    let width = '', margin = '', pageHeight = '', marginVertical = '';
+    switch (preset) {
+      case 'a5':
+        width = '5.5in'; margin = '0.5in'; pageHeight = '9.8in'; marginVertical = '0.5in';
+        break;
+      case 'a4':
+        width = '8.3in'; margin = '1in'; pageHeight = '11.7in'; marginVertical = '1in';
+        break;
+      case 'letter':
+        width = '8.5in'; margin = '1in'; pageHeight = '11in'; marginVertical = '1in';
+        break;
+    }
+    // Update local state immediately for instant visual feedback
+    setLocalBookViewPageWidth(width.replace('in', ''));
+    setLocalBookViewMarginHorizontal(margin.replace('in', ''));
+    setLocalBookViewMarginVertical(marginVertical.replace('in', ''));
+    // Apply CSS changes immediately (bypass round-trip)
+    const editorContent = document.querySelector('.mdx-content[contenteditable="true"]') as HTMLElement | null;
+    if (editorContent) {
+      editorContent.style.maxWidth = width;
+      editorContent.style.paddingLeft = margin;
+      editorContent.style.paddingRight = margin;
+      editorContent.style.paddingTop = '';
+      editorContent.style.paddingBottom = '';
+    }
+    setPageHeight(pageHeight);
+    setMargins(marginVertical);
+    // Then persist to VS Code settings atomically (single message)
+    postBookViewPresetSetting(width, margin, pageHeight, marginVertical);
+  }, []);
+
+
+
   // Debounced handlers for book view inputs to prevent cursor jumping
-  const handleBookViewWidthChange = useCallback(
+  const handleBookViewPageWidthChange = useCallback(
     (value: string) => {
-      console.log('handleBookViewWidthChange called with:', value);
-      console.log('Current localBookViewWidth:', localBookViewWidth);
+      console.log('handleBookViewPageWidthChange called with:', value);
+      console.log('Current localBookViewPageWidth:', localBookViewPageWidth);
 
       // Update local state immediately for responsive UI
-      setLocalBookViewWidth(value);
-      postBookViewWidthSetting(`${value}in`);
+      setLocalBookViewPageWidth(value);
+      postBookViewPageWidthSetting(`${value}in`);
     },
-    [localBookViewWidth],
+    [localBookViewPageWidth],
   );
 
-  const handleBookViewMarginChange = useCallback(
+  const handleBookViewMarginHorizontalChange = useCallback(
     (value: string) => {
-      console.log('handleBookViewMarginChange called with:', value);
-      console.log('Current localBookViewMargin:', localBookViewMargin);
+      console.log('handleBookViewMarginHorizontalChange called with:', value);
+      console.log('Current localBookViewMarginHorizontal:', localBookViewMarginHorizontal);
 
       // Update local state immediately for responsive UI
-      setLocalBookViewMargin(value);
-      postBookViewMarginSetting(`${value}in`);
+      setLocalBookViewMarginHorizontal(value);
+      postBookViewMarginHorizontalSetting(`${value}in`);
     },
-    [localBookViewMargin],
+    [localBookViewMarginHorizontal],
+  );
+
+  const handleBookViewMarginVerticalChange = useCallback(
+    (value: string) => {
+      setLocalBookViewMarginVertical(value);
+      const marginString = `${value}in`;
+      // Update overlay immediately — vertical margin only affects page break calculation, not CSS
+      setMargins(marginString);
+      // Persist to extension (round-trip, handles config saving)
+      postBookViewMarginVerticalSetting(marginString);
+    },
+    [],
+  );
+
+  const handleBookViewPageHeightChange = useCallback(
+    (value: string) => {
+      setLocalBookViewPageHeight(value);
+      postBookViewPageHeightSetting(`${value}in`);
+    },
+    [],
   );
 
   // Update selected font when defaultFont prop changes
@@ -281,12 +393,20 @@ export const usePlugins = ({
 
   // Sync local book view state with props when they change externally
   useEffect(() => {
-    setLocalBookViewWidth((bookViewWidth || '5.5in').replace('in', ''));
-  }, [bookViewWidth]);
+    setLocalBookViewPageWidth((bookViewPageWidth || '5.5in').replace('in', ''));
+  }, [bookViewPageWidth]);
 
   useEffect(() => {
-    setLocalBookViewMargin((bookViewMargin || '0.5in').replace('in', ''));
-  }, [bookViewMargin]);
+    setLocalBookViewMarginHorizontal((bookViewMarginHorizontal || '0.5in').replace('in', ''));
+  }, [bookViewMarginHorizontal]);
+
+  useEffect(() => {
+    setLocalBookViewMarginVertical((bookViewMarginVertical || '0.5in').replace('in', ''));
+  }, [bookViewMarginVertical]);
+
+  useEffect(() => {
+    setLocalBookViewPageHeight((bookViewPageHeight || '9.8in').replace('in', ''));
+  }, [bookViewPageHeight]);
 
   useEffect(() => {
     const handle = (data: DataTransfer | null, e: Event, source: 'paste' | 'drop') => {
@@ -452,8 +572,8 @@ export const usePlugins = ({
             handleFontChange={handleFontChange}
             availableFonts={availableFonts}
             bookView={bookView}
-            bookViewWidth={bookViewWidth}
-            bookViewMargin={bookViewMargin}
+            bookViewPageWidth={bookViewPageWidth}
+            bookViewMarginHorizontal={bookViewMarginHorizontal}
             currentViewMode={currentViewMode}
             onViewModeChange={handleViewModeChange}
             fontSize={fontSize}
@@ -461,29 +581,48 @@ export const usePlugins = ({
             textAlign={textAlign}
             handleTextAlignChange={handleTextAlignChange}
             handleBookViewToggle={handleBookViewToggle}
-            localBookViewWidth={localBookViewWidth}
-            localBookViewMargin={localBookViewMargin}
-            handleBookViewWidthChange={handleBookViewWidthChange}
-            handleBookViewMarginChange={handleBookViewMarginChange}
+            localBookViewPageWidth={localBookViewPageWidth}
+            localBookViewMarginHorizontal={localBookViewMarginHorizontal}
+            handleBookViewPageWidthChange={handleBookViewPageWidthChange}
+            handleBookViewMarginHorizontalChange={handleBookViewMarginHorizontalChange}
+            bookViewShowPageBoundaries={bookViewShowPageBoundaries}
+            handlePageBoundariesToggle={handlePageBoundariesToggle}
+            bookViewPageNumberPosition={bookViewPageNumberPosition}
+            handleBookViewPageNumberPositionChange={handleBookViewPageNumberPositionChange}
+            handlePageSizePreset={handlePageSizePreset}
+            localBookViewMarginVertical={localBookViewMarginVertical}
+            localBookViewPageHeight={localBookViewPageHeight}
+            handleBookViewMarginVerticalChange={handleBookViewMarginVerticalChange}
+            handleBookViewPageHeightChange={handleBookViewPageHeightChange}
           />
         ),
       }),
     [
       availableFonts,
       bookView,
-      bookViewMargin,
-      bookViewWidth,
+      bookViewMarginHorizontal,
+      bookViewMarginVertical,
+      bookViewPageWidth,
+      bookViewPageNumberPosition,
+      bookViewShowPageBoundaries,
       currentViewMode,
       fontSize,
-      handleBookViewMarginChange,
+      handleBookViewMarginHorizontalChange,
+      handleBookViewMarginVerticalChange,
+      handleBookViewPageHeightChange,
+      handleBookViewPageNumberPositionChange,
       handleBookViewToggle,
-      handleBookViewWidthChange,
+      handleBookViewPageWidthChange,
       handleFontChange,
       handleFontSizeChange,
+      handlePageBoundariesToggle,
+      handlePageSizePreset,
       handleTextAlignChange,
       handleViewModeChange,
-      localBookViewMargin,
-      localBookViewWidth,
+      localBookViewMarginHorizontal,
+      localBookViewMarginVertical,
+      localBookViewPageHeight,
+      localBookViewPageWidth,
       selectedFont,
       textAlign,
     ],

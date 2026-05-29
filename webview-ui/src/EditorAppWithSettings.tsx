@@ -24,8 +24,12 @@ interface Settings {
   fontSize: number;
   textAlign: string;
   bookView: boolean;
-  bookViewWidth?: string;
-  bookViewMargin?: string;
+  bookViewPageWidth?: string;
+  bookViewMarginHorizontal?: string;
+  bookViewPageHeight?: string;
+  bookViewShowPageBoundaries?: boolean;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  bookViewMarginVertical?: string;
 }
 
 function EditorAppWithSettings() {
@@ -53,8 +57,12 @@ function EditorAppWithSettings() {
           fontSize: msgSettings.fontSize ?? 14,
           textAlign: msgSettings.textAlign ?? 'left',
           bookView: msgSettings.bookView ?? false,
-          bookViewWidth: msgSettings.bookViewWidth ?? '5.5in',
-          bookViewMargin: msgSettings.bookViewMargin ?? '0.5in',
+          bookViewPageWidth: msgSettings.bookViewPageWidth ?? '5.5in',
+          bookViewMarginHorizontal: msgSettings.bookViewMarginHorizontal ?? '0.5in',
+          bookViewPageHeight: msgSettings.bookViewPageHeight ?? '9.8in',
+          bookViewShowPageBoundaries: msgSettings.bookViewShowPageBoundaries ?? false,
+          bookViewPageNumberPosition: msgSettings.bookViewPageNumberPosition ?? 'right',
+          bookViewMarginVertical: msgSettings.bookViewMarginVertical ?? '0.5in',
         });
       }
     };

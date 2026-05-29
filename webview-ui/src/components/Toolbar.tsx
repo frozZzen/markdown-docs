@@ -4,6 +4,35 @@ import { CustomSearchInput } from '@/components/plugins/customSearchPlugin';
 import { FontFamily } from '@/types';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
+interface ToolbarProps {
+  selectedFont: string;
+  handleFontChange: (font: FontFamily) => void;
+  availableFonts: string[];
+  bookView: boolean;
+  bookViewPageWidth: string;
+  bookViewMarginHorizontal: string;
+  currentViewMode: 'rich-text' | 'source' | 'diff';
+  onViewModeChange: (mode: 'rich-text' | 'source' | 'diff') => void;
+  fontSize: number;
+  handleFontSizeChange: (delta: number) => void;
+  textAlign: string;
+  handleTextAlignChange: (align: string) => void;
+  handleBookViewToggle: () => void;
+  localBookViewPageWidth: string;
+  localBookViewMarginHorizontal: string;
+  handleBookViewPageWidthChange: (width: string) => void;
+  handleBookViewMarginHorizontalChange: (margin: string) => void;
+  bookViewShowPageBoundaries?: boolean;
+  handlePageBoundariesToggle?: () => void;
+  bookViewPageNumberPosition?: 'left' | 'center' | 'right';
+  handleBookViewPageNumberPositionChange?: (pos: 'left' | 'center' | 'right') => void;
+  handlePageSizePreset?: (preset: string) => void;
+  localBookViewMarginVertical?: string;
+  localBookViewPageHeight?: string;
+  handleBookViewMarginVerticalChange?: (value: string) => void;
+  handleBookViewPageHeightChange?: (value: string) => void;
+}
+
 export const Toolbar = memo(
   ({
     selectedFont,
@@ -16,29 +45,20 @@ export const Toolbar = memo(
     handleTextAlignChange,
     bookView,
     handleBookViewToggle,
-    localBookViewWidth,
-    localBookViewMargin,
-    handleBookViewWidthChange,
-    handleBookViewMarginChange,
-  }: {
-    selectedFont: string;
-    handleFontChange: (font: FontFamily) => void;
-    availableFonts: string[];
-    bookView: boolean;
-    bookViewWidth: string;
-    bookViewMargin: string;
-    currentViewMode: 'rich-text' | 'source' | 'diff';
-    onViewModeChange: (mode: 'rich-text' | 'source' | 'diff') => void;
-    fontSize: number;
-    handleFontSizeChange: (delta: number) => void;
-    textAlign: string;
-    handleTextAlignChange: (align: string) => void;
-    handleBookViewToggle: () => void;
-    localBookViewWidth: string;
-    localBookViewMargin: string;
-    handleBookViewWidthChange: (width: string) => void;
-    handleBookViewMarginChange: (margin: string) => void;
-  }) => {
+    localBookViewPageWidth,
+    localBookViewMarginHorizontal,
+    handleBookViewPageWidthChange,
+    handleBookViewMarginHorizontalChange,
+    bookViewShowPageBoundaries,
+    handlePageBoundariesToggle,
+    bookViewPageNumberPosition,
+    handleBookViewPageNumberPositionChange,
+    handlePageSizePreset,
+    localBookViewMarginVertical,
+    localBookViewPageHeight,
+    handleBookViewMarginVerticalChange,
+    handleBookViewPageHeightChange,
+  }: ToolbarProps) => {
     const [isOverflowOpen, setIsOverflowOpen] = useState(false);
     const [hiddenGroups, setHiddenGroups] = useState<string[]>([]);
     const overflowTriggerRef = useRef<HTMLButtonElement>(null);
@@ -57,10 +77,13 @@ export const Toolbar = memo(
       const newHidden: string[] = [];
 
       // Use the same thresholds from CSS variables - updated for new groups
-      if (width < 1160 + 25 + 100) {
+      if (width < 1320 + 25 + 100) {
+        newHidden.push('page-boundaries');
+      }
+      if (width < 1260 + 25 + 100) {
         newHidden.push('diff-view');
       }
-      if (width < 1120 + 25 + 100) {
+      if (width < 1220 + 25 + 100) {
         newHidden.push('book-view');
       }
       if (width < 1085 + 25) {
@@ -87,7 +110,6 @@ export const Toolbar = memo(
       if (width < 320) {
         newHidden.push('display-font');
       }
-      // Removed undo-redo group - VS Code handles undo/redo
 
       setHiddenGroups(newHidden);
     }, []);
@@ -148,10 +170,19 @@ export const Toolbar = memo(
               handleTextAlignChange={handleTextAlignChange}
               bookView={bookView}
               handleBookViewToggle={handleBookViewToggle}
-              localBookViewWidth={localBookViewWidth}
-              localBookViewMargin={localBookViewMargin}
-              handleBookViewWidthChange={handleBookViewWidthChange}
-              handleBookViewMarginChange={handleBookViewMarginChange}
+              localBookViewPageWidth={localBookViewPageWidth}
+              localBookViewMarginHorizontal={localBookViewMarginHorizontal}
+              handleBookViewPageWidthChange={handleBookViewPageWidthChange}
+              handleBookViewMarginHorizontalChange={handleBookViewMarginHorizontalChange}
+              bookViewShowPageBoundaries={bookViewShowPageBoundaries}
+              handlePageBoundariesToggle={handlePageBoundariesToggle}
+              bookViewPageNumberPosition={bookViewPageNumberPosition}
+              handleBookViewPageNumberPositionChange={handleBookViewPageNumberPositionChange}
+              handlePageSizePreset={handlePageSizePreset}
+              localBookViewMarginVertical={localBookViewMarginVertical}
+              localBookViewPageHeight={localBookViewPageHeight}
+              handleBookViewMarginVerticalChange={handleBookViewMarginVerticalChange}
+              handleBookViewPageHeightChange={handleBookViewPageHeightChange}
             />
           </DiffViewWrapper>
 
@@ -191,10 +222,19 @@ export const Toolbar = memo(
                     handleTextAlignChange={handleTextAlignChange}
                     bookView={bookView}
                     handleBookViewToggle={handleBookViewToggle}
-                    localBookViewWidth={localBookViewWidth}
-                    localBookViewMargin={localBookViewMargin}
-                    handleBookViewWidthChange={handleBookViewWidthChange}
-                    handleBookViewMarginChange={handleBookViewMarginChange}
+                    localBookViewPageWidth={localBookViewPageWidth}
+                    localBookViewMarginHorizontal={localBookViewMarginHorizontal}
+                    handleBookViewPageWidthChange={handleBookViewPageWidthChange}
+                    handleBookViewMarginHorizontalChange={handleBookViewMarginHorizontalChange}
+                    bookViewShowPageBoundaries={bookViewShowPageBoundaries}
+                    handlePageBoundariesToggle={handlePageBoundariesToggle}
+                    bookViewPageNumberPosition={bookViewPageNumberPosition}
+                    handleBookViewPageNumberPositionChange={handleBookViewPageNumberPositionChange}
+                    handlePageSizePreset={handlePageSizePreset}
+                    localBookViewMarginVertical={localBookViewMarginVertical}
+                    localBookViewPageHeight={localBookViewPageHeight}
+                    handleBookViewMarginVerticalChange={handleBookViewMarginVerticalChange}
+                    handleBookViewPageHeightChange={handleBookViewPageHeightChange}
                   />
                 </DiffViewWrapper>
               </div>
